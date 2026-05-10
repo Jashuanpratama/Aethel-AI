@@ -1,13 +1,330 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>My Google AI Studio App</title>
-  </head>
-  <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
-  </body>
-</html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aethel AI: Arsitek Kehidupan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --zen-50: #f8fafc;
+            --zen-100: #f1f5f9;
+            --zen-900: #0f172a;
+            --zen-accent: #3b82f6;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--zen-50);
+            color: var(--zen-900);
+        }
+        .font-display { font-family: 'Space Grotesk', sans-serif; }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+        .timeline-line {
+            position: absolute;
+            left: 2rem;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: rgba(15, 23, 42, 0.1);
+        }
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.1); border-radius: 10px; }
+        
+        [v-cloak] { display: none; }
+        .step-hidden { display: none; }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        .animate-spin { animation: spin 1s linear infinite; }
+    </style>
+</head>
+<body class="antialiased min-h-screen py-12 px-4 md:px-8">
+    <div id="app" class="max-w-4xl mx-auto w-full">
+        <!-- Header -->
+        <header class="flex items-center justify-between mb-12">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-[#3b82f6] rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                    <i data-lucide="zap" class="w-6 h-6 fill-current"></i>
+                </div>
+                <h1 class="text-2xl font-display font-bold tracking-tight">Aethel AI</h1>
+            </div>
+            <button id="btn-reset" class="step-hidden text-sm font-medium opacity-60 hover:opacity-100 transition-opacity flex items-center gap-2">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i> Ulangi
+            </button>
+        </header>
 
+        <!-- Step 1: Onboarding -->
+        <section id="step-onboarding" class="space-y-8">
+            <div class="space-y-2">
+                <h2 class="text-4xl md:text-5xl font-display font-bold leading-tight">
+                    Rancang hidup Anda, <span class="text-[#3b82f6]">menit demi menit.</span>
+                </h2>
+                <p class="text-lg opacity-60 max-w-2xl">
+                    Beri tahu Aethel apa yang ingin Anda capai. Kami akan menyusun rutinitas 24 jam yang menyelaraskan tindakan Anda dengan aspirasi Anda.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Goals Input -->
+                <div class="glass-card p-8 rounded-3xl space-y-6">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="target" class="w-5 h-5 text-[#3b82f6]"></i>
+                        <h3 class="font-display font-bold text-xl">Tujuan Utama</h3>
+                    </div>
+                    
+                    <div class="flex gap-2">
+                        <input id="input-goal" type="text" placeholder="misal: Kuasai React, Turun 5kg..." 
+                            class="flex-1 bg-[#f1f5f9] rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500/20 transition-all">
+                        <button id="btn-add-goal" class="bg-slate-900 text-white p-3 rounded-xl hover:bg-slate-800 transition-colors">
+                            <i data-lucide="plus" class="w-6 h-6"></i>
+                        </button>
+                    </div>
+
+                    <div id="goals-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-2 custom-scrollbar">
+                        <!-- Goals will appear here -->
+                        <div class="text-center py-8 opacity-30 text-sm no-goals-msg">Belum ada tujuan yang ditambahkan.</div>
+                    </div>
+                </div>
+
+                <!-- Constraints Input -->
+                <div class="glass-card p-8 rounded-3xl space-y-6">
+                    <div class="flex items-center gap-2 mb-2">
+                        <i data-lucide="clock" class="w-5 h-5 text-[#3b82f6]"></i>
+                        <h3 class="font-display font-bold text-xl">Kendala</h3>
+                    </div>
+                    <p class="text-sm opacity-50">Jelaskan jadwal tetap Anda (kerja, perjalanan) atau kondisi khusus lainnya.</p>
+                    <textarea id="textarea-constraints" placeholder="misal: Saya bekerja dari jam 9 pagi sampai 5 sore..." 
+                        class="w-full h-48 bg-[#f1f5f9] rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-500/20 transition-all resize-none"></textarea>
+                </div>
+            </div>
+
+            <div class="flex justify-center pt-8">
+                <button id="btn-generate" class="bg-[#3b82f6] text-white px-10 py-5 rounded-full font-display font-bold text-lg shadow-xl shadow-blue-200 hover:scale-105 active:scale-95 transition-all flex items-center gap-3">
+                    <span>Buat Rencana Hidup</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Step 2: Dashboard -->
+        <section id="step-dashboard" class="step-hidden space-y-12 pb-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div class="space-y-4 max-w-2xl">
+                    <h2 class="text-5xl font-display font-extrabold tracking-tight">Rencana <span class="text-[#3b82f6]">24 Jam Anda.</span></h2>
+                    <p id="plan-summary" class="text-lg opacity-60 leading-relaxed italic border-l-2 border-blue-500 pl-6"></p>
+                </div>
+                <div class="bg-white rounded-2xl px-6 py-4 border border-slate-100 shadow-sm inline-flex items-center gap-3">
+                    <div class="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                    <span class="text-sm font-medium tracking-widest uppercase opacity-60">Status: Aktif</span>
+                </div>
+            </div>
+
+            <div id="timeline-container" class="relative space-y-4">
+                <div class="timeline-line"></div>
+                <!-- Tasks will be injected here -->
+            </div>
+
+            <!-- Chat / Interaction -->
+            <div class="fixed bottom-8 left-1/2 -translate-x-1/2 w-full max-w-2xl px-4 z-50">
+                <div class="glass-card p-4 rounded-3xl shadow-2xl flex gap-3 items-center ring-4 ring-white/50">
+                    <div class="bg-[#f1f5f9] p-2 rounded-xl text-[#3b82f6] shrink-0">
+                        <i data-lucide="message-circle" class="w-6 h-6"></i>
+                    </div>
+                    <input id="input-feedback" type="text" placeholder="Beri tahu saya untuk menyesuaikan jadwal..." 
+                        class="flex-1 bg-transparent outline-none py-2 font-medium">
+                    <button id="btn-adjust" class="bg-[#3b82f6] text-white p-3 rounded-xl transition-all hover:scale-105 active:scale-95 shrink-0">
+                        <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-24 pt-12 border-t border-slate-100 text-center">
+            <p class="text-xs font-medium uppercase tracking-[0.3em] opacity-30">
+                Ditenagai oleh Aethel AI & Gemini | Antarmuka Produktivitas Zen
+            </p>
+        </footer>
+    </div>
+
+    <!-- Logic Script -->
+    <script type="module">
+        import { GoogleGenAI } from "https://esm.sh/@google/genai";
+
+        // --- Konfigurasi ---
+        const API_KEY = "YOUR_API_KEY_HERE"; // Nanti akan menggunakan environment variable atau prompt
+        const genAI = new GoogleGenAI(API_KEY || "dummy");
+        const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
+
+        // --- State ---
+        let goals = [];
+        let currentPlan = null;
+
+        const CATEGORY_DATA = {
+            productivity: { label: 'Produktivitas', icon: 'briefcase', color: 'bg-blue-100 text-blue-700 border-blue-200' },
+            wellness: { label: 'Kesehatan', icon: 'dumbbell', color: 'bg-emerald-100 text-emerald-700 border-emerald-200' },
+            leisure: { label: 'Santai', icon: 'coffee', color: 'bg-amber-100 text-amber-700 border-amber-200' },
+            essential: { label: 'Penting', icon: 'moon', color: 'bg-indigo-100 text-indigo-700 border-indigo-200' },
+            learning: { label: 'Belajar', icon: 'book', color: 'bg-purple-100 text-purple-700 border-purple-200' }
+        };
+
+        // --- DOM Elements ---
+        const dom = {
+            onboarding: document.getElementById('step-onboarding'),
+            dashboard: document.getElementById('step-dashboard'),
+            goalsList: document.getElementById('goals-list'),
+            inputGoal: document.getElementById('input-goal'),
+            btnAddGoal: document.getElementById('btn-add-goal'),
+            btnGenerate: document.getElementById('btn-generate'),
+            btnReset: document.getElementById('btn-reset'),
+            constraints: document.getElementById('textarea-constraints'),
+            planSummary: document.getElementById('plan-summary'),
+            timeline: document.getElementById('timeline-container'),
+            inputFeedback: document.getElementById('input-feedback'),
+            btnAdjust: document.getElementById('btn-adjust')
+        };
+
+        // --- Functions ---
+        function renderGoals() {
+            dom.goalsList.innerHTML = goals.length === 0 
+                ? '<div class="text-center py-8 opacity-30 text-sm">Belum ada tujuan yang ditambahkan.</div>'
+                : goals.map((g, i) => `
+                    <div class="flex items-center justify-between bg-white p-4 rounded-xl border border-slate-100 group">
+                        <span class="font-medium">${g}</span>
+                        <button onclick="removeGoal(${i})" class="text-red-400 hover:text-red-500 transition-all opacity-0 group-hover:opacity-100">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `).join('');
+            lucide.createIcons();
+        }
+
+        window.removeGoal = (index) => {
+            goals.splice(index, 1);
+            renderGoals();
+        }
+
+        async function callAI(prompt) {
+            try {
+                const result = await model.generateContent(prompt);
+                const text = result.response.text();
+                // Membersihkan output dari markdown jika ada
+                const cleanJson = text.replace(/```json|```/gi, '').trim();
+                return JSON.parse(cleanJson);
+            } catch (e) {
+                console.error("AI Error:", e);
+                alert("Gagal menghubungi AI. Pastikan API Key benar.");
+                return null;
+            }
+        }
+
+        function renderTimeline(plan) {
+            dom.planSummary.innerText = `"${plan.summary}"`;
+            
+            // Re-render timeline line
+            dom.timeline.innerHTML = '<div class="timeline-line"></div>';
+            
+            plan.tasks.forEach(task => {
+                const meta = CATEGORY_DATA[task.category] || { label: task.category, icon: 'sparkles', color: 'bg-slate-100 border-slate-200' };
+                const taskEl = document.createElement('div');
+                taskEl.className = 'relative grid grid-cols-[80px_1fr] gap-4';
+                taskEl.innerHTML = `
+                    <div class="flex flex-col items-center pt-2">
+                        <span class="text-lg font-display font-bold">${task.time}</span>
+                        <span class="text-[10px] uppercase tracking-tighter opacity-40 font-bold">${task.duration}m</span>
+                    </div>
+                    <div class="glass-card hover:bg-white p-6 rounded-2xl group cursor-default">
+                        <div class="flex items-start justify-between mb-2">
+                            <div class="space-y-1">
+                                <h4 class="text-xl font-bold font-display group-hover:text-blue-500 transition-colors">${task.title}</h4>
+                                <p class="text-slate-500 leading-relaxed">${task.description}</p>
+                            </div>
+                            <div class="px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${meta.color}">
+                                <div class="flex items-center gap-1.5 whitespace-nowrap">
+                                    <i data-lucide="${meta.icon}" class="w-3 h-3"></i>
+                                    ${meta.label}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                dom.timeline.appendChild(taskEl);
+            });
+            lucide.createIcons();
+        }
+
+        // --- Event Listeners ---
+        dom.btnAddGoal.onclick = () => {
+            const val = dom.inputGoal.value.trim();
+            if (val) {
+                goals.push(val);
+                dom.inputGoal.value = '';
+                renderGoals();
+            }
+        };
+
+        dom.btnGenerate.onclick = async () => {
+            if (goals.length === 0) return alert("Tambahkan minimal satu tujuan.");
+            
+            if (!model && !initAI()) return;
+
+            dom.btnGenerate.innerHTML = '<i data-lucide="refresh-cw" class="w-5 h-5 animate-spin"></i> Menyusun...';
+            lucide.createIcons();
+            
+            const promptStr = `Buat jadwal 24 jam dalam Bahasa Indonesia untuk tujuan: ${goals.join(', ')}. Kendala: ${dom.constraints.value}. Kembalikan dalam format JSON: { "summary": "string", "tasks": [{ "time": "HH:mm", "duration": 30, "title": "string", "description": "string", "category": "productivity|wellness|leisure|essential|learning" }] }`;
+            
+            const plan = await callAI(promptStr);
+            if (plan) {
+                currentPlan = plan;
+                renderTimeline(plan);
+                dom.onboarding.classList.add('step-hidden');
+                dom.dashboard.classList.remove('step-hidden');
+                dom.btnReset.classList.remove('step-hidden');
+            }
+            dom.btnGenerate.innerHTML = '<span>Buat Rencana Hidup</span><i data-lucide="arrow-right" class="w-5 h-5"></i>';
+            lucide.createIcons();
+        };
+
+        dom.btnReset.onclick = () => {
+            dom.onboarding.classList.remove('step-hidden');
+            dom.dashboard.classList.add('step-hidden');
+            dom.btnReset.classList.add('step-hidden');
+        };
+
+        dom.btnAdjust.onclick = async () => {
+            const feedback = dom.inputFeedback.value.trim();
+            if (!feedback || !currentPlan) return;
+
+            if (!model && !initAI()) return;
+
+            dom.btnAdjust.innerHTML = '<i data-lucide="refresh-cw" class="w-5 h-5 animate-spin"></i>';
+            lucide.createIcons();
+
+            const promptStr = `Sesuaikan jadwal ini: ${JSON.stringify(currentPlan)}. Masukan pengguna: ${feedback}. Berikan hasil dalam format JSON yang sama seperti sebelumnya.`;
+            const updatedPlan = await callAI(promptStr);
+            
+            if (updatedPlan) {
+                currentPlan = updatedPlan;
+                renderTimeline(updatedPlan);
+                dom.inputFeedback.value = '';
+            }
+            dom.btnAdjust.innerHTML = '<i data-lucide="chevron-right" class="w-5 h-5"></i>';
+            lucide.createIcons();
+        };
+
+        // Init
+        lucide.createIcons();
+    </script>
+</body>
+</html>
